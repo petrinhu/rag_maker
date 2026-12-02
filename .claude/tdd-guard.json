@@ -1,0 +1,11 @@
+{
+  "preset": "python-pytest",
+  "test_command": ".venv/bin/python -m pytest -x -q -m unit",
+  "timeout_sec": 60,
+  "exclude_globs": [
+    "scripts/**",
+    "docs/**",
+    ".claude/**"
+  ],
+  "_onde_tdd_nao_cabe": "scripts avulsos de operacao."
+}
