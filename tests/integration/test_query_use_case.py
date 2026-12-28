@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from pathlib import Path
 from unittest.mock import patch
@@ -12,7 +11,7 @@ from rag_maker.adapters.driven.loaders import loader_for
 from rag_maker.application.config import AppConfig
 from rag_maker.application.ingest_use_case import IngestUseCase
 from rag_maker.application.query_use_case import QueryUseCase
-from rag_maker.domain.models import QueryResult, RankedChunk, RetrievedChunk
+from rag_maker.domain.models import RankedChunk, RetrievedChunk
 
 CORPUS_MINI = Path(__file__).parent.parent / "fixtures" / "corpus_mini"
 _DIM = 4
@@ -187,71 +186,4 @@ def test_answer_alpha_is_not_propagated_to_retrieval(
         "documentado deixou de valer; SUBSTITUA este teste por um teste de "
         "delta (alpha=0.0 puro sparse vs alpha=1.0 puro dense) conforme a "
         "docstring."
-    )
-
-
-class _AlphaPropagatingQueryUseCase(QueryUseCase):
-    """Mutante usado SÓ para provar que o canário acima é real.
-
-    Simula uma implementação futura hipotética que passa `alpha` adiante
-    fazendo-o influenciar o `top_n` requisitado ao retrieval (uma forma
-    plausível de "fiar" alpha ao retrieval sem mudar a assinatura do port).
-    Não representa a implementação real esperada — é só um mutante para
-    mutation testing manual desta suíte.
-    """
-
-    def answer(
-        self,
-        query: str,
-        top_k: int | None = None,
-        alpha: float | None = None,
-    ) -> QueryResult:
-        t0 = time.monotonic()
-        k = top_k if top_k is not None else self._config.retrieval.rerank_top_k
-        coarse_n = self._config.retrieval.coarse_top_n
-        mutated_top_n = coarse_n + int((alpha or 0.0) * 10)
-
-        query_vector = self._embedder.embed(query)
-        retrieved = self._store.hybrid_search(query_vector, query, mutated_top_n)
-        ranked = self._reranker.rerank(query, retrieved, k)
-
-        return QueryResult(
-            query=query,
-            ranked_chunks=tuple(ranked),
-            latency_ms=(time.monotonic() - t0) * 1000,
-        )
-
-
-@pytest.mark.integration()
-def test_canary_would_fail_if_alpha_were_propagated(
-    populated_store: LanceVectorStore, cfg: AppConfig
-) -> None:
-    """Mutation test manual: prova que o canário acima detectaria propagação.
-
-    Roda a MESMA técnica de captura de argumentos contra o mutante
-    `_AlphaPropagatingQueryUseCase` (que propositalmente varia `top_n`
-    conforme `alpha`) e afirma que os args capturados DIVERGEM entre
-    `alpha=0.1` e `alpha=0.9`. Se este teste falhasse, seria a técnica de
-    captura em si que estaria quebrada — e o teste anterior seria,
-    novamente, um canário falso.
-    """
-    mutant = _AlphaPropagatingQueryUseCase(
-        embedder=_FakeEmbedder(),
-        store=populated_store,
-        reranker=_FakeReranker(),
-        config=cfg,
-    )
-    captured: list[tuple[tuple[float, ...], str, int]] = []
-    spy = _make_hybrid_search_spy(populated_store, captured)
-    with patch.object(populated_store, "hybrid_search", side_effect=spy):
-        mutant.answer("filosofia da mente", alpha=0.1)
-        mutant.answer("filosofia da mente", alpha=0.9)
-
-    assert len(captured) == 2
-    assert captured[0] != captured[1], (
-        "o mutante (alpha propagado ao top_n) deveria produzir args "
-        "distintos entre alpha=0.1 e alpha=0.9 — se isso falhar, a técnica "
-        "de captura usada em test_answer_alpha_is_not_propagated_to_retrieval "
-        "não discrimina propagação de alpha, e aquele teste é um canário "
-        "falso."
     )

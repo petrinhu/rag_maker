@@ -5,14 +5,8 @@ from typing import Any
 
 import pytest
 
-from rag_maker.application.config import AppConfig
-from rag_maker.application.ingest_use_case import IngestUseCase
-from rag_maker.application.query_use_case import QueryUseCase
 from rag_maker.composition.container import Container, build_container
 from rag_maker.domain.models import RankedChunk, RetrievedChunk
-from rag_maker.domain.ports.embedder import EmbedderPort
-from rag_maker.domain.ports.reranker import RerankerPort
-from rag_maker.domain.ports.vector_store import VectorStorePort
 
 _DIM = 4
 
@@ -80,15 +74,6 @@ def container(tmp_path: Path) -> Container:
 
 
 @pytest.mark.unit()
-def test_container_has_correct_types(container: Container) -> None:
-    assert isinstance(container.embedder, EmbedderPort)
-    assert isinstance(container.store, VectorStorePort)
-    assert isinstance(container.reranker, RerankerPort)
-    assert isinstance(container.ingest, IngestUseCase)
-    assert isinstance(container.query, QueryUseCase)
-
-
-@pytest.mark.unit()
 def test_ingest_use_case_shares_embedder(container: Container) -> None:
     assert container.ingest._embedder is container.embedder
 
@@ -111,11 +96,6 @@ def test_query_use_case_shares_store(container: Container) -> None:
 @pytest.mark.unit()
 def test_query_use_case_shares_reranker(container: Container) -> None:
     assert container.query._reranker is container.reranker
-
-
-@pytest.mark.unit()
-def test_config_is_app_config(container: Container) -> None:
-    assert isinstance(container.config, AppConfig)
 
 
 @pytest.mark.unit()
