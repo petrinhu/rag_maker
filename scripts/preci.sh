@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Espelha o pipeline .github/workflows/ci.yml (pendente de porte) localmente.
-# Rode antes de `git push` para evitar ciclo push-wait-fail.
-# Ver TESTES.md T15.1 para variante container-level.
+# Optional full check on the developer's machine. The gate is the CI, in .github/workflows/ci.yml.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -22,12 +20,10 @@ echo "== bandit (medium+) =="
 uv run bandit -r src/ -c bandit.yaml --severity-level medium
 
 echo "== pip-audit (SCA) =="
-# Mantenha esta lista IDÊNTICA à do .github/workflows/ci.yml (pendente de porte) (ver comentário
-# lá para a tabela pacote/CVE/data/justificativa). Ao bumpar uma dependência,
-# remova o --ignore-vuln correspondente nos DOIS arquivos no mesmo commit.
-uv run pip-audit --skip-editable \
-  --ignore-vuln PYSEC-2026-3447 \
-  --ignore-vuln CVE-2025-3000
+# Accepted vulnerabilities, each with its reason and last valid day, are in this script.
+exceptions=$(bash .github/cve_exceptions.sh)
+# shellcheck disable=SC2086 # one flag and one value per line, split on purpose
+uv run pip-audit --skip-editable $exceptions
 
 echo "== pytest unit + integration (coverage gate) =="
 # F12.31 / AUD (onda CRÍTICA): CUDA_VISIBLE_DEVICES="" + `-k "not reranker"`
