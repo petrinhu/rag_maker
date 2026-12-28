@@ -117,7 +117,7 @@ jobs:
 
   testes:
     needs: modo
-    if: needs.modo.outputs.testes != ''
+    if: needs.modo.outputs.testes != 'false' # empty is a lost answer: runs everything
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -146,7 +146,7 @@ jobs:
           _TYPER_FORCE_DISABLE_TERMINAL: "1" # on GitHub, typer forces colors that split `--top-k`
         run: |
           lista=()
-          if [ "$TESTES" != tudo ]; then mapfile -t lista <<< "$TESTES"; fi
+          if [ "${TESTES:-tudo}" != tudo ]; then mapfile -t lista <<< "$TESTES"; fi
           uv run --no-sync python -m pytest -q "${lista[@]}"
 
   final:
