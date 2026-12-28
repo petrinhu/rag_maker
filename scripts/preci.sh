@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Espelha o pipeline .github/workflows/ci.yml (pendente de porte) localmente.
-# Rode antes de `git push` para evitar ciclo push-wait-fail.
-# Ver TESTES.md T15.1 para variante container-level.
+# Optional full check on the developer's machine. The gate is the CI, in .github/workflows/ci.yml.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
