@@ -57,8 +57,3 @@ def test_rrf_rank_monotonicity_hypothesis(ids: list[str]) -> None:
     result = rrf_fuse(ids, [])
     scores = [result[cid] for cid in ids]
     assert scores == sorted(scores, reverse=True), "score deve ser decrescente por rank"
-
-
-@pytest.mark.unit
-def test_ci_pilot_fails_on_purpose() -> None:
-    assert rrf_fuse(["a"], []) == {}, "broken on purpose to prove that the CI turns red"
