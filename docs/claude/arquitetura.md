@@ -28,3 +28,7 @@ src/rag_maker/
 └── composition/       # wiring/DI: liga ports ↔ adapters
     └── container.py
 ```
+
+## CI
+
+`.github/workflows/ci.yml` tests only what changed since the last commit it proved, and everything when in doubt. `.github/ci_modo.py` takes that decision; the secret scan runs every time.
