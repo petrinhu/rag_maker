@@ -31,4 +31,4 @@ src/rag_maker/
 
 ## CI
 
-`.github/workflows/ci.yml` tests only what changed since the last commit it proved, and everything when in doubt. `.github/ci_modo.py` takes that decision; the secret scan runs every time.
+`.github/workflows/ci.yml` tests only what changed since the last commit it proved, and everything when in doubt. `.github/ci_modo.py` takes that decision. `secrets.yml` scans the whole history for secrets on every push of any branch or tag.

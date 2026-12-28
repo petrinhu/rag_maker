@@ -29,7 +29,7 @@ repos:
     hooks:
       # F12.27 / AUD-SEC-4: secret scan local, modo protect (staged) — só
       # olha o que está prestes a ser commitado, roda rápido no dia-a-dia.
-      # A varredura de história completa acontece no CI (ci.yml).
+      # A varredura de história completa acontece no CI (secrets.yml).
       - id: gitleaks
 
   - repo: local
