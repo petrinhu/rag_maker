@@ -143,6 +143,7 @@ jobs:
         env:
           TESTES: ${{ needs.modo.outputs.testes }}
           QT_QPA_PLATFORM: offscreen
+          _TYPER_FORCE_DISABLE_TERMINAL: "1" # on GitHub, typer forces colors that split `--top-k`
         run: |
           lista=()
           if [ "$TESTES" != tudo ]; then mapfile -t lista <<< "$TESTES"; fi
