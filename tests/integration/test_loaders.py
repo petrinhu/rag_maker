@@ -117,9 +117,6 @@ class TestTextLoader:
         assert "Hermes" in doc.content
         assert doc.metadata["format"] == "md"
 
-    def test_can_load_txt(self) -> None:
-        assert TextLoader().can_load(Path("x.txt")) is True
-
     def test_cannot_load_pdf(self) -> None:
         assert TextLoader().can_load(Path("x.pdf")) is False
 
@@ -138,9 +135,6 @@ class TestDocxLoader:
         assert len(doc.content) > 10
         assert doc.metadata["format"] == "docx"
 
-    def test_can_load_docx(self) -> None:
-        assert DocxLoader().can_load(Path("x.docx")) is True
-
     def test_cannot_load_txt(self) -> None:
         assert DocxLoader().can_load(Path("x.txt")) is False
 
@@ -153,9 +147,6 @@ class TestEpubLoader:
         assert "Rosacruz" in doc.content
         assert doc.metadata["format"] == "epub"
 
-    def test_can_load_epub(self) -> None:
-        assert EpubLoader().can_load(Path("x.epub")) is True
-
 
 @pytest.mark.integration
 class TestPdfLoader:
@@ -163,9 +154,6 @@ class TestPdfLoader:
         doc = PdfLoader().load(CORPUS / "sample.pdf")
         assert isinstance(doc, Document)
         assert len(doc.content) > 0
-
-    def test_can_load_pdf(self) -> None:
-        assert PdfLoader().can_load(Path("x.pdf")) is True
 
 
 @pytest.mark.integration

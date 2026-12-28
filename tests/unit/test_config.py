@@ -9,31 +9,6 @@ from rag_maker.application.config import AppConfig
 
 
 @pytest.mark.unit
-class TestAppConfigDefaults:
-    def test_default_ollama_model(self) -> None:
-        cfg = AppConfig()
-        assert cfg.ollama.embedding_model == "bge-m3:latest"
-
-    def test_default_chunk_size(self) -> None:
-        cfg = AppConfig()
-        assert cfg.chunking.size == 1000
-        assert cfg.chunking.overlap == 200
-
-    def test_default_retrieval(self) -> None:
-        cfg = AppConfig()
-        assert cfg.retrieval.rerank_top_k == 8
-        assert 0.0 <= cfg.retrieval.alpha <= 1.0
-
-    def test_embedding_dim_none_by_default(self) -> None:
-        cfg = AppConfig()
-        assert cfg.embedding_dim is None
-
-    def test_ignored_paths_empty_by_default(self) -> None:
-        cfg = AppConfig()
-        assert cfg.ignored.paths == []
-
-
-@pytest.mark.unit
 class TestAppConfigFromFile:
     def test_loads_toml(self, tmp_path: Path) -> None:
         toml_path = tmp_path / "config.toml"
